@@ -88,6 +88,7 @@ class Model:
                 for b in P['bones']:
                     a,e=s.bones[b]; d,_=seg(P['v'],a,e); sk[:,s.names.index(b)]=1/(np.maximum(d,.004)**P['p'])
             idx=np.argsort(-sk,1)[:,:4]; ww=np.take_along_axis(sk,idx,1); ww/=ww.sum(1,keepdims=True)
+            if idx.shape[1]<4: q=4-idx.shape[1]; idx=np.pad(idx,((0,0),(0,q))); ww=np.pad(ww,((0,0),(0,q)))
             P['si']=idx.astype(np.uint8); W=np.round(ww*255).astype(int); W[:,0]+=255-W.sum(1); P['sw']=np.clip(W,0,255).astype(np.uint8)
     def pack(s):
         s.bake(); out={'bones':{b:[list(map(float,x)) for x in s.bones[b]] for b in s.names},'groups':{}}

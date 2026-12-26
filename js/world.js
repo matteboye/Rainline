@@ -81,7 +81,7 @@ function terrace(W, Wn, x, y, z, R, levels, { seg = 28, fh = 3.6, taper = .15, e
   for (const b of w.g) { b.applyMatrix4(m); W.g.push(b); } for (const b of g.g) { b.applyMatrix4(m); Wn.g.push(b); } return { x, y, z, R, top: y + cy, rims: out, yaw, ex }; }
 
 // ---------- world ----------
-export const RAILS = [], NODES = [], PEARLS = [], LAMPS = []; export let scatter, train, waterfall, coastTex, bridge, beacon, boats = [], collider = [], crossCol;
+export const RAILS = [], NODES = [], PEARLS = [], LAMPS = []; export let folk = null; export let scatter, train, waterfall, coastTex, bridge, beacon, boats = [], collider = [], crossCol;
 export const COL = new Bin(), COLX = new Bin();
 
 export async function buildWorld(scene, step) {
@@ -244,7 +244,11 @@ export async function buildWorld(scene, step) {
   // ---------- pearls: rain drops to gather ----------
   const pr = (x, y, z) => PEARLS.push(V3(x, y, z)); for (let s = 20; s < 38; s += 3) { const p = at(s, rd(s) + 0, .9); pr(p.x, p.y, p.z); } for (let s = 84; s < E - 4; s += 3.4) { const p = at(s, rd(s), .9); pr(p.x, p.y, p.z); } for (const R of RAILS) for (let s = R === RAILS[0] ? E + 1 : 4; s < R.len - 2; s += 3.6) { const p = R.c.getPointAt(s / R.len); pr(p.x, p.y + .95, p.z); } { const a = V3(MAST.x + 4, MAST.h2 + 1, MAST.z - 2), b = V3(PLAZA.x - 26, 9, PLAZA.z + 14); for (let i = 1; i < 12; i++) { const t = i / 12; pr(lerp(a.x, b.x, t), lerp(a.y, b.y, t) + Math.sin(t * PI) * 1.2, lerp(a.z, b.z, t)); } } for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; pr(ISLET.x - 1 + Math.sin(a) * 7, DECK + .9, ISLET.z + 3 + Math.cos(a) * 5); }
 
-  scene.add(townsfolk(ppl)); { const m = new THREE.Mesh(mergeGeometries(bg), banner); m.castShadow = true; scene.add(m); }
+  // strollers on the promenade, station and plaza
+  { const lane = (s0, s1, d, v, k) => ppl.push({ x: 0, y: DECK, z: 0, seed: sd++, walk: { len: s1 - s0, v, k, f: (q, o) => { const p = at(lerp(s0, s1, q), d + Math.sin(q * 9 + d) * .25); return o.set(p.x, DECK, p.z); } } }); lane(9, 116, 2.75, 1.25, .16); lane(9, 116, -2.85, 1.15, .42); lane(20, 112, 3.0, 1.35, .7); lane(30, 118, -3.0, 1.2, .85); lane(41, 74, -5.2, 1.0, .5);
+    const st = (a, b, v, k) => ppl.push({ x: 0, y: DECK, z: 0, seed: sd++, walk: { len: Math.hypot(b[0] - a[0], b[1] - a[1]), v, k, f: (q, o) => o.copy(stp(lerp(a[0], b[0], q), 0, lerp(a[1], b[1], q))) } }); st([-23, 17.6], [-6, 17.2], 1.1, .3); st([10, 15.6], [24, 16.8], 1.2, .6); st([2.2, 14], [2.0, -4], 1.15, .9);
+    for (let i = 0; i < 4; i++) { const a0 = 1.0, a1 = 2.75; ppl.push({ x: 0, y: DECK, z: 0, seed: sd++, walk: { len: 40 * (a1 - a0), v: 1.2, k: i / 4 + .1, f: (q, o) => { const a = lerp(a0, a1, q), R = 40.2 + (i % 2) * .5; return o.set(PLAZA.x + Math.sin(a) * R, DECK, PLAZA.z + Math.cos(a) * R); } } }); } }
+  folk = townsfolk(ppl); scene.add(folk); { const m = new THREE.Mesh(mergeGeometries(bg), banner); m.castShadow = true; scene.add(m); }
   // uv scale for paving (metres to texture)
   for (const g of Pv.g) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 6.2, u.getY(i) / 6.2); }
   Pv.mesh(M.pave, scene, false); W.mesh(M.white, scene); WF.mesh(M.white, scene, false); WN.mesh(M.window, scene, false); S.mesh(M.stone, scene); Br.mesh(M.brass, scene, false); Bz.mesh(M.bronze, scene); Pt.mesh(M.paint, scene); Mt.mesh(M.matte, scene); Gl.mesh(M.glow, scene, false); Lp.mesh(M.lamp, scene, false); So.mesh(M.soil, scene, false); const gs = Gs.mesh(M.glass, scene, false); gs.renderOrder = 3; gs.receiveShadow = false;
