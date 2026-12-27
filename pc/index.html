@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rainline PC edition</title>
+<meta name="claude:search" content="Rainline PC edition is a playable third-person 3D adventure made with three.js. Nell, the city gardener, and Plip, a flying baby ray who sneezes rain, bring a dried-out seaside city back to life by fixing overzealous cleaning robots, watering giant flowers and beating a boss called Big Tidy. Bright, lush, stylised look with keyboard, mouse and gamepad controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--gold:#ffc73a;--teal:#2fe0cc;--rose:#ff7d7d;--navy:#10233f;--orange:#f2571a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1c6fc4;color:var(--ink);font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sh{text-shadow:0 1px 3px #0009,0 0 12px #0005}
+.hud{position:fixed;opacity:0;transition:opacity .5s;pointer-events:none}
+.play:not(.cine) .hud{opacity:1}
+#vit{left:calc(18px + var(--sl));top:calc(16px + var(--st));display:grid;grid-template-columns:44px auto;gap:2px 10px;align-items:center}
+#sky{width:44px;height:44px;pointer-events:auto}
+#sky svg{width:44px;height:44px;filter:drop-shadow(0 1px 3px #0008)}#sky .r{display:none}#sky.rain .r{display:block}#sky.rain .s{display:none}
+.bars{display:grid;gap:7px}.bars i{display:block;height:8px;border-radius:5px;background:#0b1a2c73;box-shadow:0 0 0 1px #ffffff59;overflow:hidden}.bars i:first-child{width:min(230px,38vw)}.bars i:last-child{width:min(188px,31vw)}
+.bars b{display:block;height:100%;border-radius:5px;transform-origin:0 50%;transition:transform .15s}#hp{background:linear-gradient(#ff9c94,#f06464)}#st{background:linear-gradient(#5cf0dc,#1fc4b2)}
+#quest{grid-column:1/3;display:grid;grid-template-columns:44px auto;gap:0 10px;margin-top:8px}
+#quest svg{width:24px;height:24px;margin:2px auto 0;filter:drop-shadow(0 1px 2px #0008)}#quest h2{margin:0;font-size:21px;font-weight:700;line-height:1.15}#obj{font-size:17px;max-width:min(300px,56vw)}
+.pop #obj{animation:pop .7s}@keyframes pop{0%{opacity:0;transform:translateX(-14px)}}
+#mapw{right:calc(18px + var(--sr));top:calc(14px + var(--st));text-align:center}
+#map{width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 18px #0006;display:block}
+#pc{margin-top:9px;font-weight:700;font-size:18px;display:inline-flex;align-items:center;gap:5px}#pc svg{width:15px;height:20px}
+#menu{position:fixed;right:calc(162px + var(--sr));top:calc(14px + var(--st));width:44px;height:44px;display:grid;place-items:center;pointer-events:auto}#menu svg{width:22px;filter:drop-shadow(0 1px 2px #0009)}
+.play #btns{pointer-events:auto}
+#btns{right:calc(16px + var(--sr));bottom:calc(16px + var(--sb));width:216px;height:176px}
+#btns button{position:absolute;width:64px;height:64px;border-radius:50%;background:#0d1b2b8c;box-shadow:0 0 0 2.5px #ffffffe0,0 3px 12px #0005;display:grid;place-items:center;pointer-events:auto;transition:transform .08s,background .2s,box-shadow .2s;touch-action:none}
+#btns svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#btns span{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000b}
+#btns .hot{box-shadow:0 0 0 3px var(--teal),0 0 20px #2fe0cccc}#btns .down{transform:scale(.9);background:#f2571ad9}
+#bj{right:0;bottom:0;width:84px!important;height:84px!important}#bj svg{width:48px;height:48px}#bs{right:96px;bottom:0}#bh{right:74px;bottom:76px}#bp{right:0;bottom:104px}
+body:not(.touch) #btns{width:330px;height:92px;bottom:calc(26px + var(--sb))}body:not(.touch) #btns button{width:62px!important;height:62px!important;bottom:22px}body:not(.touch) #btns svg{width:35px;height:35px}
+body:not(.touch) #bp{right:234px}body:not(.touch) #bh{right:156px}body:not(.touch) #bj{right:78px}body:not(.touch) #bs{right:0}.touch #btns span{display:none}
+#stick{position:fixed;left:calc(84px + var(--sl));top:calc(100% - 96px - var(--sb));width:124px;height:124px;margin:-62px;border-radius:50%;border:2.5px solid #ffffff80;background:#0d1b2b33;opacity:0;pointer-events:none;transition:opacity .2s}
+.touch.play:not(.cine) #stick{opacity:.6}.touch.play:not(.cine) #stick.on{opacity:1}#knob{position:absolute;inset:34px;border-radius:50%;background:#ffffffd9;box-shadow:0 2px 10px #0006}
+.mark{position:fixed;left:0;top:0;opacity:0;pointer-events:none;will-change:transform}#mk>div{transform:translate(-50%,-50%);text-align:center;font-weight:700;font-size:14px}#mk svg{width:30px;height:30px;display:block;margin:auto;filter:drop-shadow(0 1px 4px #000a)}
+#ret i{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;border:3px dashed var(--teal);animation:sp 5s linear infinite;box-shadow:0 0 16px #2fe0cc88}@keyframes sp{to{transform:rotate(1turn)}}
+#sub{position:fixed;left:50%;bottom:calc(34px + var(--sb));transform:translate(-50%,8px);width:min(600px,92vw);text-align:center;font-size:21px;line-height:1.3;opacity:0;transition:.25s;pointer-events:none;text-wrap:balance}#sub.on{opacity:1;transform:translate(-50%,0)}
+#who{display:block;font-weight:800;font-size:17px;color:#ffb27a}#who.Pip{color:#8fdcff}
+.touch.port.play:not(.cine) #sub{bottom:calc(222px + var(--sb))}.touch:not(.port).play:not(.cine) #sub{width:46vw;left:48%}
+#tip{position:fixed;left:50%;top:calc(23% + var(--st));transform:translate(-50%,-8px);background:#0d1b2bc7;padding:9px 18px;border-radius:22px;font-size:18px;opacity:0;transition:.3s;pointer-events:none;width:max-content;max-width:88vw;text-align:center}#tip.on{opacity:1;transform:translate(-50%,0)}#tip b{background:#fff;color:var(--navy);border-radius:7px;padding:1px 9px;margin:0 2px}
+.port #tip{top:calc(200px + var(--st))}
+#banner{position:fixed;left:0;right:0;top:34%;text-align:center;opacity:0;pointer-events:none}#banner.on{animation:bn 3.6s both}@keyframes bn{0%{opacity:0;letter-spacing:.12em}14%,75%{opacity:1;letter-spacing:.02em}100%{opacity:0}}#b1{font-size:clamp(28px,5.5vw,50px);font-weight:800;line-height:1.1}#b2{font-size:19px}
+.scr{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;padding:calc(20px + var(--st)) calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));display:flex;flex-direction:column}
+.scr.on{opacity:1;visibility:visible}
+.logo{width:min(560px,86vw);height:auto;display:block;filter:drop-shadow(0 3px 14px #0a2a5a88);overflow:visible}
+#title{justify-content:space-between;background:linear-gradient(90deg,#0a2c5cb3,#0a2c5c40 42%,#0000 62%)}.port #title,.port#title{background:none}
+body.port #title{background:linear-gradient(#0a2c5c99,#0000 34%,#0000 60%,#0a2c5cb3)}
+#title p{margin:10px 0 0;font-size:20px;max-width:24em;text-shadow:0 1px 8px #0a2a5acc}
+.tn{display:none}.touch.port .tn{display:inline}
+@media(max-width:1250px){body:not(.touch).play:not(.cine) #sub{bottom:128px}}
+#tank{display:flex;gap:4px;margin-top:5px}#tank svg{width:17px;height:23px;filter:drop-shadow(0 1px 2px #0007)}#tank.pop{animation:tp .6s}@keyframes tp{40%{transform:scale(1.25)}}
+#boss{position:fixed;left:50%;bottom:calc(30px + var(--sb));transform:translateX(-50%);width:min(520px,44vw);text-align:center;font-weight:800;font-size:20px;opacity:0;transition:opacity .5s;pointer-events:none}#boss.on{opacity:1}.cine #boss{opacity:0}#boss i{display:block;height:12px;border-radius:7px;background:#0b1a2c99;box-shadow:0 0 0 2px #ffffffb0;overflow:hidden;margin-top:4px}#bossb{display:block;height:100%;background:linear-gradient(#ffb04a,#ef5a1a);transform-origin:0 50%;transition:transform .3s}
+body:has(#boss.on) #sub{bottom:112px}#who.Plip{color:#8fdcff}#who.Tidy-Bot,#who.Snipper,#who.Big{color:#ffb84a}
+#skip{position:fixed;right:calc(18px + var(--sr));top:calc(16px + var(--st));min-width:84px;min-height:46px;padding:0 20px;border-radius:24px;background:#0d1b2ba6;box-shadow:0 0 0 2px #ffffffb0;font-weight:700;font-size:18px;opacity:0;visibility:hidden;transition:.4s;z-index:3}.intro #skip{opacity:1;visibility:visible}#who.Tannoy{color:#ffe08a}
+.go{background:var(--orange);color:#fff;font-weight:800;font-size:22px;min-height:58px;padding:0 34px;border-radius:30px;box-shadow:0 5px 0 #a8330a,0 12px 26px #0006;transition:transform .1s,box-shadow .1s}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #a8330a}
+.alt{background:#fff;color:var(--navy);box-shadow:0 5px 0 #b9c6d6,0 12px 26px #0006}.alt:active{box-shadow:0 1px 0 #b9c6d6}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.row small{font-size:16px;text-shadow:0 1px 6px #0a2a5a}
+#pause,#end{justify-content:center;align-items:center;gap:16px;text-align:center}#pause{background:#0a2440c9}#end{background:#08182bdb}#pause h2,#end h2{margin:0;font-size:34px;font-weight:800;line-height:1.1}#end p{margin:0;max-width:30em;font-size:19px}
+#pause button{min-width:270px}#pause .alt{font-size:19px;min-height:50px}#end .row{justify-content:center}
+#choice{position:fixed;left:0;right:0;bottom:calc(34px + var(--sb));display:grid;place-items:center;opacity:0;visibility:hidden;transition:.5s}#choice.on{opacity:1;visibility:visible}
+#load{position:fixed;inset:0;background:linear-gradient(#1c6fc4,#58b3ea 62%,#bfe6f2);display:grid;align-content:center;justify-items:center;gap:26px;transition:opacity .9s,visibility .9s}#load.gone{opacity:0;visibility:hidden}#load .t{width:min(320px,70vw);height:8px;border-radius:5px;background:#0a2c5c40;overflow:hidden}#bar{height:100%;background:#fff;transform:scaleX(.04);transform-origin:0 50%;transition:transform .3s}#ltxt{font-size:18px;text-align:center;padding:0 24px;color:#fff}
+.cb{position:fixed;left:0;right:0;height:7.5vh;background:#000;transform:scaleY(0);transition:transform .6s;pointer-events:none}.cb.a{top:0;transform-origin:0 0}.cb.b{bottom:0;transform-origin:0 100%}.cine .cb{transform:none}.cine #sub{bottom:calc(8.5vh + var(--sb))}.cine #choice{bottom:calc(9vh + 74px + var(--sb))}
+@media(max-height:480px){#quest h2{font-size:19px}#map{width:108px;height:108px}#menu{right:calc(136px + var(--sr))}#title p{font-size:17px}.logo{width:min(420px,60vw)}#sub{font-size:18px;bottom:calc(14px + var(--sb))}#tip{font-size:16px;top:31%}}
+@media(max-width:420px){#map{width:104px;height:104px}#menu{right:calc(128px + var(--sr))}#quest h2{font-size:19px}#obj{font-size:16px;max-width:42vw}}
+@media(prefers-reduced-motion:reduce){#ret i{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.1/build/index.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Rainline game view"></canvas>
+<div class="cb a"></div><div class="cb b"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 600 150"><text x="0" y="84" font-family="Unbounded,sans-serif" font-weight="700" font-size="88" textLength="596" lengthAdjust="spacingAndGlyphs" fill="#fff">RAINLINE</text><path d="M4 112C120 98 170 132 300 120S500 100 596 114M4 122C120 108 170 142 300 130S500 110 596 124" fill="none" stroke="#ffc04a" stroke-width="4" stroke-linecap="round"/><path d="M296 92c7 10 11 15 11 21a11 11 0 0 1-22 0c0-6 4-11 11-21z" fill="#7fe3ff" stroke="#fff" stroke-width="2.5"/></symbol></svg>
+
+<div id="vit" class="hud sh">
+  <button id="sky" aria-label="Change the weather"><svg class="s" viewBox="0 0 44 44"><circle cx="22" cy="22" r="9.5" fill="#ffe07a" stroke="#fff" stroke-width="1.5"/><path d="M22 3v6M22 35v6M3 22h6M35 22h6M8.6 8.6l4.2 4.2M31.2 31.2l4.2 4.2M8.6 35.4l4.2-4.2M31.2 12.8l4.2-4.2M14.7 4.4l2 5M27.3 34.6l2 5M4.4 29.3l5-2M34.6 16.7l5-2M4.4 14.7l5 2M34.6 27.3l5 2M14.7 39.6l2-5M27.3 9.4l2-5" stroke="#ffe07a" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="r" viewBox="0 0 44 44"><path d="M13 27a8 8 0 1 1 2-15.7A10 10 0 0 1 34 14a6.7 6.7 0 0 1-1 13z" fill="#e6f3ff" stroke="#fff" stroke-width="1.5"/><path d="M15 32l-2 6M23 32l-2 6M31 32l-2 6" stroke="#7fe3ff" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <div class="bars"><i><b id="hp"></b></i><i><b id="st"></b></i></div>
+  <div></div><div id="tank" aria-label="Plip's water"></div>
+  <div id="quest"><svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z" fill="#1c1a1299" stroke="#ffc73a" stroke-width="2.6"/></svg><div><h2>The Big Tidy-Up</h2><div id="obj"></div></div></div>
+</div>
+<div id="mapw" class="hud sh"><canvas id="map" width="300" height="300"></canvas><div id="pc"><svg viewBox="0 0 15 20"><path d="M7.5 1c4 6 6 8.5 6 12a6 6 0 0 1-12 0c0-3.500 2-6 6-12z" fill="#7fe3ff" stroke="#fff" stroke-width="1.5"/></svg><span id="pn">0</span></div></div>
+<button id="menu" class="hud" aria-label="Pause"><svg viewBox="0 0 22 22"><path d="M6 3v16M16 3v16" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/></svg></button>
+<div id="btns" class="hud">
+  <button id="bp" data-k="pip" aria-label="Pip: rain"><svg viewBox="0 0 40 40"><path d="M20 5c7 10 11 14.500 11 20a11 11 0 0 1-22 0c0-5.500 4-10 11-20z"/><path d="M15 26a5 5 0 0 0 5 5"/></svg><span>Q</span></button>
+  <button id="bh" data-k="hook" aria-label="Hook: grapple"><svg viewBox="0 0 40 40"><path d="M8 33 24 17M24 17l3-3a6.500 6.500 0 1 1 6 11"/><circle cx="8" cy="33" r="2.500"/></svg><span>E</span></button>
+  <button id="bj" data-k="jump" aria-label="Jump, hold to glide"><svg viewBox="0 0 40 40"><path d="M5 27C14 27 28 23 35 8c1 10-5 20-17 23M9 27c8-1 17-5 22-11M18 31c5-1 10-5 13-9"/></svg><span>Space</span></button>
+  <button id="bs" data-k="shock" aria-label="Shock: attack"><svg viewBox="0 0 40 40"><path d="M23 4 10 22h9l-3 14 14-19h-9z" fill="#fff"/></svg><span>F</span></button>
+</div>
+<div id="stick"><div id="knob"></div></div>
+<div id="mk" class="mark"><div class="sh"><svg viewBox="0 0 24 24"><path d="M12 2.500 21.500 12 12 21.500 2.500 12z" fill="#1c1a1299" stroke="#ffc73a" stroke-width="3"/></svg><span id="mkd"></span></div></div>
+<div id="ret" class="mark"><i></i></div>
+<div id="tip" role="status"></div>
+<div id="banner" class="sh"><div id="b1"></div><div id="b2"></div></div>
+<div id="sub" class="sh"><span id="who"></span><span id="txt"></span></div>
+<button id="skip">Skip</button>
+<div id="boss" class="sh"><span>Big Tidy</span><i><b id="bossb"></b></i></div>
+<div id="choice"><button class="go" id="off">Switch off the beacon</button></div>
+
+<div id="title" class="scr"><div><svg class="logo" viewBox="0 0 600 150" role="img" aria-label="Rainline"><use href="#lg"/></svg><p>Nell and Plip water the city. While they were on holiday, the cleaning robots decided that plants are mess.</p></div><div class="row"><button class="go" id="play">Start</button><small>Best with sound on, full screen, with a mouse or controller.<span class="tn"> Turn your phone sideways for the full view.</span></small></div></div>
+<div id="pause" class="scr"><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button class="go alt" id="gfx"></button><button class="go alt" id="snd"></button><button class="go alt" id="restart">Restart</button></div>
+<div id="end" class="scr"><svg class="logo" viewBox="0 0 600 150" aria-hidden="true"><use href="#lg"/></svg><h2>Job done</h2><p>Luma Bay is gloriously untidy again. Thanks for playing.</p><p id="stats"></p><div class="row"><button class="go" id="roam">Explore the city</button><button class="go alt" id="again">Play again</button></div></div>
+<div id="load"><svg class="logo" viewBox="0 0 600 150" aria-hidden="true"><use href="#lg"/></svg><div class="t"><div id="bar"></div></div><div id="ltxt">Loading Luma Bay</div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
